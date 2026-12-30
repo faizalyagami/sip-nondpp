@@ -64,6 +64,8 @@ Route::middleware(['auth', 'role:super_admin,admin_keuangan'])->prefix('admin')-
     Route::get('perwalian/create', [PerwalianController::class, 'create'])->name('perwalian.create');
     Route::post('perwalian', [PerwalianController::class, 'store'])->name('perwalian.store');
     Route::delete('perwalian/{perwalian}', [PerwalianController::class, 'destroy'])->name('perwalian.destroy');
+    Route::post('perwalian/generate-tagihan', [PerwalianController::class, 'generateTagihan'])
+        ->name('perwalian.generate-tagihan');
 
     // Tagihan
     Route::get('tagihan', [TagihanController::class, 'index'])->name('tagihan.index');

@@ -65,8 +65,8 @@ class LaporanKeuanganService
 
     public function laporanPendapatanPerMataKuliah(Request $r)
     {
-        return $this->filterPembayaran($r)->where('status', 'berhasil')
-            ->selectRaw('tagihan_id, SUM(nominal) as total')
+        return $this->filterPembayaran($r)
+            ->where('status', 'berhasil')
             ->with(['tagihan.mataKuliah'])
             ->get()
             ->groupBy(fn($p) => $p->tagihan?->mata_kuliah_id)
@@ -74,16 +74,18 @@ class LaporanKeuanganService
                 $mk = $group->first()->tagihan?->mataKuliah;
                 return (object) [
                     'mata_kuliah' => $mk?->nama,
-                    'kode' => $mk?->kode,
-                    'transaksi' => $group->count(),
-                    'total' => $group->sum('total'),
+                    'kode'        => $mk?->kode,
+                    'transaksi'   => $group->count(),
+                    'total'       => (float) $group->sum('nominal'),
                 ];
-            })->values();
+            })
+            ->values();
     }
 
     public function laporanPendapatanPerProgramStudi(Request $r)
     {
-        return $this->filterPembayaran($r)->where('status', 'berhasil')
+        return $this->filterPembayaran($r)
+            ->where('status', 'berhasil')
             ->with(['mahasiswa.programStudi'])
             ->get()
             ->groupBy(fn($p) => $p->mahasiswa?->program_studi_id)
@@ -91,27 +93,30 @@ class LaporanKeuanganService
                 $ps = $group->first()->mahasiswa?->programStudi;
                 return (object) [
                     'program_studi' => $ps?->nama,
-                    'kode' => $ps?->kode,
-                    'transaksi' => $group->count(),
-                    'total' => $group->sum('nominal'),
+                    'kode'          => $ps?->kode,
+                    'transaksi'     => $group->count(),
+                    'total'         => (float) $group->sum('nominal'),
                 ];
-            })->values();
+            })
+            ->values();
     }
 
     public function laporanPendapatanPerSemester(Request $r)
     {
-        return $this->filterPembayaran($r)->where('status', 'berhasil')
+        return $this->filterPembayaran($r)
+            ->where('status', 'berhasil')
             ->with(['tagihan.tahunAkademik'])
             ->get()
             ->groupBy(fn($p) => $p->tagihan?->tahun_akademik_id)
             ->map(function ($group) {
                 $ta = $group->first()->tagihan?->tahunAkademik;
                 return (object) [
-                    'tahun_akademik' => $ta?->tahun . ' ' . $ta?->semester?->label(),
-                    'transaksi' => $group->count(),
-                    'total' => $group->sum('nominal'),
+                    'tahun_akademik' => $ta ? $ta->tahun . ' ' . $ta->semester?->label() : '-',
+                    'transaksi'      => $group->count(),
+                    'total'          => (float) $group->sum('nominal'),
                 ];
-            })->values();
+            })
+            ->values();
     }
 
     public function laporanPiutang(Request $r)
